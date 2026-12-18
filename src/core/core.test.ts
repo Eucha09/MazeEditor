@@ -53,7 +53,14 @@ import {
 import { parseJson, toJson } from './io/serialize';
 import { mapFileSchema } from './io/schema';
 import type { GridId, MapDoc } from './types';
-import { OBJECT_ID_MAX, OBJECT_ID_MIN, TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL } from './types';
+import {
+  OBJECT_ID_MAX,
+  OBJECT_ID_MIN,
+  TERRAIN_EMPTY,
+  TERRAIN_NONE,
+  TERRAIN_WALL,
+  TERRAIN_WALL_NONE,
+} from './types';
 
 /** 스토어가 하는 일과 동일하게, 변경을 기록하면서 격자 한 칸에 값을 쓴다. */
 function write(doc: MapDoc, stroke: Stroke, grid: GridId, x: number, y: number, value: number): void {
@@ -262,10 +269,20 @@ describe('직렬화', () => {
     expect(mapFileSchema.safeParse(file).success).toBe(false);
   });
 
-  it('지형 타입에 3 이상이 있으면 거부한다', () => {
+  it('지형 타입에 4 이상이 있으면 거부한다', () => {
     const file = JSON.parse(toJson(createDoc(7, 7)));
-    file.terrain.type[1][1] = 5;
+    file.terrain.type[1][1] = 4;
     expect(mapFileSchema.safeParse(file).success).toBe(false);
+  });
+
+  it('Wall_None(3)은 파일 왕복에서 그대로 유지된다', () => {
+    const doc = createDoc(7, 7);
+    doc.terrainType[cellIndex(3, 2, 7)] = TERRAIN_WALL_NONE;
+
+    const file = JSON.parse(toJson(doc));
+    expect(file.terrain.type[2][3]).toBe(3);
+    expect(mapFileSchema.safeParse(file).success).toBe(true);
+    expect(parseJson(toJson(doc)).terrainType[cellIndex(3, 2, 7)]).toBe(TERRAIN_WALL_NONE);
   });
 
   it('entity 격자가 없으면 거부한다', () => {
@@ -1043,6 +1060,39 @@ describe('generateMazePreview (미로 생성 미리보기)', () => {
 
     const result = generateMazePreview(doc, [seed]);
     expect(Array.from(result.terrainType)).not.toContain(TERRAIN_NONE);
+  });
+
+  it('Wall_None은 None과 똑같이 취급된다 (floor는 Empty, 나머지는 Wall 뼈대)', () => {
+    const doc = createDoc(11, 11);
+    // floor 위와 wall 위 양쪽에 Wall_None을 둔다. Seed 없이 뼈대만 보면 None일 때와 같아야 한다.
+    const floorCell = cellIndex(5, 5, 11);
+    const wallCell = cellIndex(6, 5, 11);
+    doc.terrainType[floorCell] = TERRAIN_WALL_NONE;
+    doc.terrainType[wallCell] = TERRAIN_WALL_NONE;
+
+    const result = generateMazePreview(doc, []);
+    expect(result.terrainType[floorCell]).toBe(TERRAIN_EMPTY);
+    expect(result.terrainType[wallCell]).toBe(TERRAIN_WALL);
+    expect(Array.from(result.terrainType)).not.toContain(TERRAIN_WALL_NONE);
+  });
+
+  it('Wall_None인 칸은 Wall과 달리 미로 생성이 뚫을 수 있다', () => {
+    // 시드 주변 wall 칸 네 곳을 전부 Wall_None으로 두면, 어느 방향으로든 길이 뚫릴 수 있다.
+    // 같은 자리가 Wall이면 하나도 뚫리지 않는다.
+    const seed = makeBrush({ id: 1, layer: 'entity', entityType: 'seed' });
+    const neighbors = [[4, 5], [6, 5], [5, 4], [5, 6]];
+
+    const open = createDoc(11, 11);
+    placeEntityBrush(open, seed, 5, 5);
+    for (const [x, y] of neighbors) open.terrainType[cellIndex(x, y, 11)] = TERRAIN_WALL_NONE;
+    const opened = generateMazePreview(open, [seed]).terrainType;
+    expect(neighbors.some(([x, y]) => opened[cellIndex(x, y, 11)] === TERRAIN_EMPTY)).toBe(true);
+
+    const closed = createDoc(11, 11);
+    placeEntityBrush(closed, seed, 5, 5);
+    for (const [x, y] of neighbors) closed.terrainType[cellIndex(x, y, 11)] = TERRAIN_WALL;
+    const stayed = generateMazePreview(closed, [seed]).terrainType;
+    expect(neighbors.every(([x, y]) => stayed[cellIndex(x, y, 11)] === TERRAIN_WALL)).toBe(true);
   });
 
   it('미리 놓인 벽은 절대 뚫리지 않는다', () => {

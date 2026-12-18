@@ -296,7 +296,7 @@ macOS에서는 `Ctrl` 대신 `Cmd`를 써도 됩니다.
 | 필드 | 내용 |
 |---|---|
 | `width`, `height` | 맵 크기 (4n+3) |
-| `terrain.type` | 지형 타입. 0 = None, 1 = Empty, 2 = Wall |
+| `terrain.type` | 지형 타입. 0 = None, 1 = Empty, 2 = Wall, 3 = Wall_None (첫 입장에만 Wall, 이후엔 None으로 해석. 에디터의 미로 생성은 None으로 취급) |
 | `terrain.object` | terrain 레이어의 오브젝트 ID (0 = 없음, 음수 가능) |
 | `entity.object` | entity 레이어의 오브젝트 ID (0 = 없음, 음수 가능) |
 | `terrain.brush`, `entity.brush` | 편집기가 쓰는 브러쉬 번호. 게임에서는 쓰지 않아도 됩니다. |

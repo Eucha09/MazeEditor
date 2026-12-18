@@ -1,5 +1,5 @@
 import type { BrushId, CellKind, LayerKey, ObjectId, TerrainType } from './types';
-import { OBJECT_ID_MAX, OBJECT_ID_MIN, TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL } from './types';
+import { OBJECT_ID_MAX, OBJECT_ID_MIN, TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL, TERRAIN_WALL_NONE } from './types';
 
 /** 브러쉬가 가질 수 있는 크기. 브러쉬마다 고정이며 사용 중에 바뀌지 않는다. */
 export const BRUSH_SIZES = [1, 3, 5] as const;
@@ -213,6 +213,7 @@ export function autoColor(name: string, layer: LayerKey, terrainType: TerrainTyp
   const hue = hueOf(name);
   if (layer === 'entity') return `hsl(${hue}, 70%, 62%)`;
   if (terrainType === TERRAIN_WALL) return `hsl(${hue}, 14%, 52%)`;
+  if (terrainType === TERRAIN_WALL_NONE) return `hsl(${hue}, 14%, 40%)`;
   if (terrainType === TERRAIN_EMPTY) return `hsl(${hue}, 16%, 22%)`;
   return `hsl(${hue}, 10%, 16%)`;
 }

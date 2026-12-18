@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultBrushes, reorderBrushes, sameObjectIdForAll, zeroObjectIds, type Brush } from '@/core/brush';
-import { TERRAIN_NONE, TERRAIN_WALL } from '@/core/types';
+import { TERRAIN_NONE, TERRAIN_WALL, TERRAIN_WALL_NONE } from '@/core/types';
 import { brushesToJson, parseBrushesJson } from './brushes';
 
 function brush(over: Partial<Brush> = {}): Brush {
@@ -27,6 +27,11 @@ describe('브러쉬 내보내기/가져오기', () => {
   it('왕복 후에도 설정이 그대로다', () => {
     const brushes = [brush(), ...defaultBrushes()];
     expect(parseBrushesJson(brushesToJson(brushes))).toEqual(brushes);
+  });
+
+  it('Wall_None 지형 타입 브러쉬도 왕복 후 유지된다', () => {
+    const brushes = [brush({ terrainType: TERRAIN_WALL_NONE })];
+    expect(parseBrushesJson(brushesToJson(brushes))[0].terrainType).toBe(TERRAIN_WALL_NONE);
   });
 
   it('가져온 값도 설정 규칙에 맞게 정리된다', () => {

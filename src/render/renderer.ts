@@ -1,5 +1,5 @@
 import type { BrushId, CellKind, CellPos, MapDoc, ToolId } from '@/core/types';
-import { TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL } from '@/core/types';
+import { TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL, TERRAIN_WALL_NONE } from '@/core/types';
 import type { Brush } from '@/core/brush';
 import { brushColor, brushIndex, findBrushById } from '@/core/brush';
 import { forEachBrushCell } from '@/core/tools/brush';
@@ -30,6 +30,8 @@ const TERRAIN_COLOR: Record<number, string> = {
   [TERRAIN_NONE]: '#171a21',
   [TERRAIN_EMPTY]: '#232834',
   [TERRAIN_WALL]: '#6b7689',
+  // Wall보다 어둡고 푸르게 해서 "벽이지만 영구적이지 않다"는 걸 구분한다.
+  [TERRAIN_WALL_NONE]: '#4a5a78',
 };
 
 /** 이 크기보다 셀이 작아지면 격자선이 셀을 덮어버리므로 그리지 않는다. */

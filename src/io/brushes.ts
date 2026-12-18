@@ -26,7 +26,7 @@ const brushSchema = z.object({
   name: z.string(),
   group: z.string(),
   layer: z.enum(['terrain', 'entity']),
-  terrainType: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  terrainType: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   entityType: z.enum(['seed', 'monster']).nullable(),
   allowedCellKinds: z.array(cellKindSchema),
   objectIds: z.object({ floor: objectIdSchema, wall: objectIdSchema, pillar: objectIdSchema }),

@@ -9,18 +9,30 @@
  *  - None: 아직 정해지지 않음 (미로 생성 알고리즘이 채울 예정)
  *  - Empty: 지나갈 수 있음
  *  - Wall: 지나갈 수 없음
+ *  - Wall_None: 미로에 처음 입장할 때는 Wall로, 그 다음부터는 None으로 취급한다.
+ *    첫 입장 때 경로를 어느 정도 정해 두기 위한 값이다. 이 해석은 게임 런타임의
+ *    몫이고, 에디터의 미로 생성 미리보기는 그냥 None으로 본다 (generateMaze.ts).
  */
 export const TERRAIN_NONE = 0;
 export const TERRAIN_EMPTY = 1;
 export const TERRAIN_WALL = 2;
-export type TerrainType = typeof TERRAIN_NONE | typeof TERRAIN_EMPTY | typeof TERRAIN_WALL;
+export const TERRAIN_WALL_NONE = 3;
+export type TerrainType =
+  | typeof TERRAIN_NONE
+  | typeof TERRAIN_EMPTY
+  | typeof TERRAIN_WALL
+  | typeof TERRAIN_WALL_NONE;
 
-export const TERRAIN_TYPES: TerrainType[] = [TERRAIN_NONE, TERRAIN_EMPTY, TERRAIN_WALL];
+export const TERRAIN_TYPES: TerrainType[] = [TERRAIN_NONE, TERRAIN_EMPTY, TERRAIN_WALL, TERRAIN_WALL_NONE];
+
+/** 맵 파일에 들어갈 수 있는 지형 타입의 최댓값. 값을 늘릴 때 스키마가 함께 따라오도록 여기서 뽑는다. */
+export const TERRAIN_TYPE_MAX = Math.max(...TERRAIN_TYPES);
 
 export const TERRAIN_TYPE_NAME: Record<TerrainType, string> = {
   [TERRAIN_NONE]: 'None (미정)',
   [TERRAIN_EMPTY]: 'Empty (통행 가능)',
   [TERRAIN_WALL]: 'Wall (통행 불가)',
+  [TERRAIN_WALL_NONE]: 'Wall_None (첫 입장만 Wall)',
 };
 
 export type LayerKey = 'terrain' | 'entity';

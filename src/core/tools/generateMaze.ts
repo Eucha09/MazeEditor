@@ -3,7 +3,7 @@ import { brushIndex, findBrushById } from '../brush';
 import { cellKind } from '../lattice';
 import { cellIndex, getLayer } from '../tilemap';
 import type { MapDoc } from '../types';
-import { TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL } from '../types';
+import { TERRAIN_EMPTY, TERRAIN_NONE, TERRAIN_WALL, TERRAIN_WALL_NONE } from '../types';
 
 const DY = [-1, 1, 0, 0];
 const DX = [0, 0, -1, 1];
@@ -83,7 +83,9 @@ export function generateMazePreview(doc: MapDoc, brushes: Brush[]): MazeGenerati
       } else if (doc.terrainType[i] === TERRAIN_WALL) {
         tile[i] = TERRAIN_WALL;
         visited[i] = 1;
-      } else if (doc.terrainType[i] === TERRAIN_NONE) {
+      } else if (doc.terrainType[i] === TERRAIN_NONE || doc.terrainType[i] === TERRAIN_WALL_NONE) {
+        // Wall_None은 게임에서 첫 입장에만 Wall로 취급되는 값이다. 미로 생성은 그 다음
+        // 입장 때와 같은 상황을 만드는 일이므로 여기서는 그냥 None으로 본다.
         // floor 칸은 항상 지나갈 수 있어야 하므로 Empty, 나머지(wall·pillar)는 Wall로 확정한다.
         tile[i] = cellKind(doc, x, y) === 'floor' ? TERRAIN_EMPTY : TERRAIN_WALL;
       } else {

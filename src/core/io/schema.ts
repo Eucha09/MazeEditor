@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OBJECT_ID_MAX, OBJECT_ID_MIN } from '../types';
+import { OBJECT_ID_MAX, OBJECT_ID_MIN, TERRAIN_TYPE_MAX } from '../types';
 
 export const FORMAT = 'maze-editor';
 export const FORMAT_VERSION = 3;
@@ -32,7 +32,7 @@ export const mapFileSchema = z
     width: z.number().int().min(1),
     height: z.number().int().min(1),
     terrain: z.object({
-      /** 0 = None, 1 = Empty, 2 = Wall */
+      /** 0 = None, 1 = Empty, 2 = Wall, 3 = Wall_None */
       type: rowsSchema,
       object: objectRowsSchema,
       brush: rowsSchema,
@@ -70,12 +70,12 @@ export const mapFileSchema = z
       }
     }
 
-    const badType = doc.terrain.type.findIndex((row) => row.some((v) => v > 2));
+    const badType = doc.terrain.type.findIndex((row) => row.some((v) => v > TERRAIN_TYPE_MAX));
     if (badType >= 0) {
       ctx.addIssue({
         code: 'custom',
         path: ['terrain.type'],
-        message: `지형 타입은 0(None), 1(Empty), 2(Wall)만 쓸 수 있습니다. ${badType}번 행을 확인하세요.`,
+        message: `지형 타입은 0(None), 1(Empty), 2(Wall), 3(Wall_None)만 쓸 수 있습니다. ${badType}번 행을 확인하세요.`,
       });
     }
   });
